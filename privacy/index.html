@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy · Salesforce OG Debugger</title>
+<meta name="description" content="Privacy policy of the Salesforce OG Debugger Chrome extension: what it accesses, what it stores in your browser, and what it never shares.">
+<style>
+  :root { --bg: #f6f8fb; --card: #fff; --text: #1e293b; --muted: #64748b; --line: #e2e8f0; --accent: #2563eb; --ok: #15803d; --okbg: #f0fdf4; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1117; --card: #151b24; --text: #e2e8f0; --muted: #94a3b8; --line: #263041; --accent: #60a5fa; --ok: #4ade80; --okbg: #0f2a1a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; }
+  header { background: linear-gradient(160deg, #0b1430, #1e3a8a); color: #fff; padding: 48px 20px 40px; }
+  header .in, main { max-width: 820px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #93c5fd; }
+  .brand svg { width: 26px; height: 26px; }
+  h1 { margin: 10px 0 6px; font-size: 34px; line-height: 1.2; }
+  header p { margin: 0; color: #cbd5e1; }
+  main { padding: 28px 20px 60px; }
+  .summary { background: var(--okbg); border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 10px; padding: 18px 22px; margin-bottom: 28px; }
+  .summary h2 { margin-top: 0; font-size: 18px; }
+  .summary ul { margin: 0; padding-left: 20px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px 26px 18px; margin-bottom: 18px; }
+  h2 { font-size: 20px; margin: 18px 0 8px; }
+  h3 { font-size: 16px; margin: 16px 0 4px; }
+  p, li { margin: 6px 0; }
+  ul { padding-left: 22px; }
+  code { background: rgba(127,127,127,.14); padding: 1px 6px; border-radius: 5px; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  a { color: var(--accent); }
+  footer { color: var(--muted); font-size: 14px; text-align: center; padding: 0 20px 40px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#2563eb"/><path d="M7 12 16.5 7M7 12l9.5 5" stroke="#fff" stroke-width="1.8" fill="none"/><circle cx="7" cy="12" r="2.2" fill="#fff"/><circle cx="16.5" cy="7" r="2.2" fill="#fff"/><circle cx="16.5" cy="17" r="2.2" fill="#2563eb" stroke="#fff" stroke-width="1.6"/></svg>
+      Salesforce OG Debugger
+    </div>
+    <h1>Privacy Policy</h1>
+    <p>Last updated: 5 December 2026</p>
+  </div>
+</header>
+
+<main>
+  <div class="summary">
+    <h2>In short</h2>
+    <ul>
+      <li>The extension talks only to <strong>your own Salesforce org</strong>, using the login you already have in your browser.</li>
+      <li>Your Salesforce session is <strong>never stored</strong> by the extension and <strong>never sent</strong> anywhere else.</li>
+      <li>There are <strong>no analytics, no tracking and no third-party services</strong>. The developer receives none of your data.</li>
+      <li>Everything is processed <strong>locally in your browser</strong>.</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2>About this policy</h2>
+    <p>This policy covers the <strong>Salesforce OG Debugger</strong> Chrome extension ("the extension"), a developer tool that helps Salesforce developers and admins debug and understand their own Salesforce org. It explains what the extension accesses, what it keeps on your computer, and what it never does.</p>
+  </section>
+
+  <section>
+    <h2>What the extension accesses</h2>
+    <h3>Your Salesforce session</h3>
+    <p>When you open the extension on a Salesforce tab, it reads that org's Salesforce session cookie (<code>sid</code>) through Chrome's <code>cookies</code> permission. It uses the cookie only to call that org's REST and Tooling APIs as you, so you don't have to log in a second time. The session is kept in memory while the extension is open. It is never written to storage and never sent to anyone except your own Salesforce org.</p>
+    <h3>Data in your Salesforce org</h3>
+    <p>Depending on the tool you use, the extension reads data from your own org through the Salesforce APIs. This includes Apex classes and triggers, Lightning components, Visualforce, Flows, validation rules and other metadata, debug logs, and the records and query results you request. You can only see what your Salesforce user is already allowed to see.</p>
+    <h3>Salesforce pages</h3>
+    <p>On Salesforce Lightning pages, the extension adds a side panel. The panel reads the address of the page you are on, so it can show that record's fields. It does not run on any other website.</p>
+    <h3>Other websites (only if you ask)</h3>
+    <p>"The Informant" is a built-in API client, like Postman. If you send a request to a URL outside Salesforce, Chrome first asks for your permission for that one site, and you can refuse. The request goes only to the URL you entered.</p>
+  </section>
+
+  <section>
+    <h2>How the data is used</h2>
+    <p>Data is used only to show you results inside the extension. Examples are which Apex methods write a field, the execution path of an error in a debug log, a code comparison between two orgs, or the rows a query returned. All of this is processed locally in your browser.</p>
+    <p>Data is never used for advertising, profiling, creditworthiness or lending, or anything unrelated to these developer tools.</p>
+  </section>
+
+  <section>
+    <h2>What is stored, and where</h2>
+    <p>The extension stores a few things <strong>in your own browser</strong>, so that it opens quickly and remembers your work. None of it is ever sent to the developer or to any third party.</p>
+    <table>
+      <tr><th>What</th><th>Why</th><th>Where</th></tr>
+      <tr><td>Apex code and metadata from your org</td><td>A cache, so only changed code is downloaded next time</td><td>Browser IndexedDB</td></tr>
+      <tr><td>Query history, saved queries and query tabs</td><td>So you can run them again</td><td>Browser local storage</td></tr>
+      <tr><td>The list of orgs you have opened: name, address and your Salesforce user name (no passwords or sessions)</td><td>To switch between orgs, for example in Code Compare</td><td>Browser local storage</td></tr>
+      <tr><td>API client collections and environments, including any values you type into them</td><td>So your saved requests are still there next time</td><td>Browser local storage</td></tr>
+      <tr><td>Settings such as panel sizes and filters</td><td>To remember your preferences</td><td>Browser local storage</td></tr>
+    </table>
+    <p>Your Salesforce session cookie is <strong>not</strong> stored. You can delete everything listed above at any time by removing the extension from Chrome.</p>
+  </section>
+
+  <section>
+    <h2>What is shared</h2>
+    <p><strong>Nothing.</strong> The extension has no servers, no analytics, no crash reporting, no advertising and no tracking. Your data is never sold, transferred or shared with third parties, and the developer has no access to it.</p>
+    <p>The only network requests the extension makes are:</p>
+    <ul>
+      <li>to your own Salesforce org, as described above; and</li>
+      <li>to URLs you enter yourself in the API client, after you allow that site.</li>
+    </ul>
+    <p>Links in the extension, such as the feedback form or the developer's LinkedIn profile, open only when you click them.</p>
+  </section>
+
+  <section>
+    <h2>Permissions</h2>
+    <table>
+      <tr><th>Permission</th><th>What it is used for</th></tr>
+      <tr><td><code>cookies</code></td><td>Reading the Salesforce session cookie of the org you have open, to call its APIs as you.</td></tr>
+      <tr><td><code>browsingData</code></td><td>Only the "Empty cache and hard reload" button you click yourself. It clears the cache of the current Salesforce org only.</td></tr>
+      <tr><td>Salesforce sites</td><td>Calling your org's APIs, and showing the side panel on Salesforce pages.</td></tr>
+      <tr><td>Other sites (optional)</td><td>Only when you send an API client request to that site, and only after you allow it.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Children</h2>
+    <p>The extension is a professional tool for Salesforce users. It is not directed at children and does not knowingly process children's data.</p>
+  </section>
+
+  <section>
+    <h2>Changes to this policy</h2>
+    <p>If this policy changes, the new version will be published on this page with a new "Last updated" date.</p>
+  </section>
+
+  <section>
+    <h2>Contact</h2>
+    <p>Questions about this policy or the extension: <a href="mailto:keshavupendra03@gmail.com">keshavupendra03@gmail.com</a>, or use the <a href="https://forms.gle/1VzEaK1fkp4tCCMdA">feedback form</a>.</p>
+  </section>
+</main>
+
+<footer>
+  Salesforce OG Debugger is an independent tool and is not affiliated with, endorsed by or sponsored by Salesforce, Inc.
+  Salesforce is a trademark of Salesforce, Inc.
+</footer>
+</body>
+</html>

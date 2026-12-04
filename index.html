@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User Guide · Salesforce OG Debugger</title>
+<meta name="description" content="How to use every tab of the Salesforce OG Debugger Chrome extension: Code Flow, Debug Logs, FBI Search, OG Explorer, Code Compare, the OG Executor, Data Export, Data Import and The Informant.">
+<meta name="theme-color" content="#0f1f4d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath d='M7 12 16.5 7M7 12l9.5 5' stroke='white' stroke-width='1.8' fill='none'/%3E%3Ccircle cx='7' cy='12' r='2.2' fill='white'/%3E%3Ccircle cx='16.5' cy='7' r='2.2' fill='white'/%3E%3Ccircle cx='16.5' cy='17' r='2.2' fill='%232563eb' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f6f8fc; --panel: #ffffff; --panel2: #f1f5fb; --text: #142033; --muted: #5b6b82; --faint: #8a98ad;
+  --line: #e3e9f2; --accent: #2563eb; --accent2: #7c3aed; --accentbg: #eef4ff; --shadow: 0 1px 2px rgba(16,24,40,.05), 0 8px 24px rgba(16,24,40,.06);
+  --ok: #15803d; --okbg: #effaf3; --warn: #b45309; --warnbg: #fff8eb; --tip: #6d28d9; --tipbg: #f5f0ff;
+  --code: #eef2f8; --side: 280px; --top: 64px; --radius: 14px;
+  --c-start: #2563eb; --c-panel: #0d9488; --c-flow: #2563eb; --c-logs: #dc2626; --c-search: #7c3aed; --c-explorer: #0ea5e9;
+  --c-compare: #9333ea; --c-exec: #ea580c; --c-data: #059669; --c-import: #16a34a; --c-api: #db2777; --c-ref: #64748b;
+}
+[data-theme="dark"] {
+  --bg: #0b1020; --panel: #121a2c; --panel2: #18223a; --text: #e5ecf6; --muted: #9fb0c8; --faint: #6f819c;
+  --line: #24304a; --accent: #6ea8ff; --accent2: #a78bfa; --accentbg: #15264a; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+  --ok: #4ade80; --okbg: #0f2a1c; --warn: #fbbf24; --warnbg: #2b2110; --tip: #c4b5fd; --tipbg: #1f1a3a; --code: #1a2540;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--top) + 16px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 'Segoe UI', system-ui, -apple-system, 'Inter', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+code, kbd, pre { font-family: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace; }
+code { background: var(--code); padding: 1px 6px; border-radius: 6px; font-size: .88em; }
+kbd { display: inline-block; min-width: 1.6em; text-align: center; padding: 1px 7px; font-size: .8em; line-height: 1.6; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); border-bottom-width: 2px; color: var(--text); }
+
+/* ---------- top bar ---------- */
+.top { position: fixed; inset: 0 0 auto 0; height: var(--top); z-index: 50; display: flex; align-items: center; gap: 14px; padding: 0 20px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: saturate(1.6) blur(12px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; white-space: nowrap; }
+.brand:hover { text-decoration: none; }
+.brand svg { width: 30px; height: 30px; flex: none; }
+.brand small { font-weight: 600; color: var(--muted); padding: 2px 8px; border-radius: 99px; background: var(--panel2); font-size: 12px; }
+.search { position: relative; flex: 1; max-width: 460px; margin-left: auto; }
+.search input { width: 100%; height: 40px; padding: 0 70px 0 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 15px; }
+.search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.search svg { position: absolute; left: 12px; top: 11px; width: 18px; height: 18px; color: var(--faint); }
+.search kbd { position: absolute; right: 10px; top: 9px; }
+.search .count { position: absolute; right: 12px; top: 10px; font-size: 13px; color: var(--muted); display: none; }
+.search.has .count { display: block; } .search.has kbd { display: none; }
+.iconbtn { height: 40px; min-width: 40px; display: inline-grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; font: inherit; }
+.iconbtn:hover { border-color: var(--accent); }
+.iconbtn svg { width: 18px; height: 18px; }
+.cta { height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 10px; color: #fff; font-weight: 600; font-size: 14px; white-space: nowrap;
+  background: linear-gradient(135deg, var(--c-start), #7c3aed); box-shadow: 0 6px 18px rgba(37,99,235,.3); }
+.cta:hover { text-decoration: none; filter: brightness(1.08); }
+.menu { display: none; }
+.progress { position: fixed; top: var(--top); left: 0; height: 3px; width: 0; z-index: 51; background: linear-gradient(90deg, var(--c-start), var(--accent2)); }
+
+/* ---------- sidebar ---------- */
+.side { position: fixed; top: var(--top); bottom: 0; left: 0; width: var(--side); overflow-y: auto; padding: 22px 14px 40px; border-right: 1px solid var(--line); background: var(--bg); z-index: 40; }
+.side h4 { margin: 18px 10px 6px; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.side h4:first-child { margin-top: 0; }
+.side a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 9px; color: var(--muted); font-size: 14.5px; font-weight: 500; position: relative; }
+.side a:hover { background: var(--panel2); color: var(--text); text-decoration: none; }
+.side a.on { background: var(--accentbg); color: var(--text); font-weight: 600; }
+.side a.on::before { content: ''; position: absolute; left: -14px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--dot, var(--accent)); }
+.side a.hidden { display: none; }
+.dot { width: 10px; height: 10px; border-radius: 3px; background: var(--dot, var(--accent)); flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot, var(--accent)) 18%, transparent); }
+
+/* ---------- main ---------- */
+main { margin-left: var(--side); padding: calc(var(--top) + 8px) 48px 80px; }
+.wrap { max-width: 1040px; margin: 0 auto; }
+.hero { position: relative; overflow: hidden; border-radius: 22px; padding: 54px 48px 46px; margin: 18px 0 40px; color: #fff;
+  background: radial-gradient(800px 400px at 90% -20%, #3b82f6 0%, transparent 60%), radial-gradient(700px 400px at -10% 120%, #7c3aed 0%, transparent 55%), linear-gradient(160deg, #0b1430, #0f1f4d 60%, #111a3a); }
+.hero::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(to bottom, #000, transparent 85%); pointer-events: none; }
+.hero .eyebrow { color: #93c5fd; }
+.hero h1 { font-size: clamp(30px, 4.4vw, 48px); line-height: 1.1; margin: 10px 0 14px; letter-spacing: -.02em; }
+.hero h1 span { background: linear-gradient(90deg, #93c5fd, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p { color: #cbd5e1; font-size: 18px; max-width: 680px; margin: 0; }
+.hero .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; position: relative; z-index: 1; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 11px; font-weight: 600; font-size: 15px; }
+.btn:hover { text-decoration: none; }
+.btn.light { background: #fff; color: #0f1f4d; }
+.btn.ghost { color: #fff; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); }
+.btn.ghost:hover { background: rgba(255,255,255,.12); }
+.eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--dot, var(--accent)); }
+
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 56px; }
+.tool { display: block; padding: 18px 18px 16px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); color: var(--text); box-shadow: var(--shadow); transition: transform .15s, border-color .15s, box-shadow .15s; position: relative; overflow: hidden; }
+.tool::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--dot); opacity: .9; }
+.tool:hover { text-decoration: none; transform: translateY(-3px); border-color: color-mix(in srgb, var(--dot) 50%, var(--line)); box-shadow: 0 12px 30px color-mix(in srgb, var(--dot) 16%, transparent); }
+.tool b { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.tool p { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.glyph { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-size: 16px; font-weight: 700; flex: none; background: var(--dot); box-shadow: 0 6px 14px color-mix(in srgb, var(--dot) 35%, transparent); }
+
+/* ---------- sections ---------- */
+section.doc { padding: 26px 0 40px; border-top: 1px solid var(--line); }
+section.doc.hidden { display: none; }
+.head { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+.head .glyph { width: 48px; height: 48px; border-radius: 14px; font-size: 22px; }
+h2 { font-size: 32px; line-height: 1.15; margin: 2px 0 0; letter-spacing: -.015em; }
+h2 a.anchor, h3 a.anchor { opacity: 0; margin-left: 8px; font-size: .7em; color: var(--faint); }
+h2:hover a.anchor, h3:hover a.anchor { opacity: 1; }
+h3 { font-size: 20px; margin: 34px 0 10px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 820px; margin: 12px 0 22px; }
+.when { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+.when span { font-size: 13.5px; padding: 5px 12px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); }
+.when span::before { content: '“'; color: var(--dot); font-weight: 700; }
+.when span::after { content: '”'; color: var(--dot); font-weight: 700; }
+
+figure { margin: 18px 0 26px; }
+.frame { border-radius: 14px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(15,31,77,.14); cursor: zoom-in; transition: transform .2s; }
+.frame:hover { transform: translateY(-2px); }
+.frame .bar { height: 30px; display: flex; align-items: center; gap: 7px; padding-left: 14px; background: var(--panel2); border-bottom: 1px solid var(--line); }
+.frame .bar i { width: 10px; height: 10px; border-radius: 50%; background: #f87171; display: block; }
+.frame .bar i:nth-child(2) { background: #fbbf24; } .frame .bar i:nth-child(3) { background: #34d399; }
+.frame .bar span { margin-left: 10px; font-size: 12px; color: var(--faint); }
+.frame img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 13.5px; color: var(--faint); margin-top: 10px; text-align: center; }
+
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 6px 0 10px; display: grid; gap: 12px; }
+.steps li { counter-increment: s; position: relative; padding: 14px 18px 14px 62px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.steps li::before { content: counter(s); position: absolute; left: 16px; top: 13px; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-weight: 700; font-size: 14px; color: #fff; background: var(--dot, var(--accent)); }
+.steps li b { color: var(--text); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin: 8px 0 6px; }
+.card { padding: 16px 18px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.card h5 { margin: 0 0 6px; font-size: 15.5px; display: flex; align-items: center; gap: 8px; }
+.card h5::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--dot, var(--accent)); }
+.card p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+
+.note { display: flex; gap: 12px; padding: 14px 18px; border-radius: 12px; margin: 16px 0; border: 1px solid var(--line); font-size: 15px; }
+.note .i { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; font-size: 14px; color: #fff; }
+.note p { margin: 0; } .note p + p { margin-top: 6px; }
+.note.tip { background: var(--tipbg); } .note.tip .i { background: var(--tip); }
+.note.warn { background: var(--warnbg); } .note.warn .i { background: var(--warn); }
+.note.ok { background: var(--okbg); } .note.ok .i { background: var(--ok); }
+[data-theme="dark"] .note .i { color: #0b1020; }
+
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 30px; align-items: start; }
+.split figure { margin-top: 0; }
+
+table.t { width: 100%; border-collapse: separate; border-spacing: 0; margin: 10px 0 8px; font-size: 15px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.t th, .t td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.t tr:last-child td { border-bottom: 0; }
+.t th { background: var(--panel2); font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.t td:first-child { font-weight: 600; white-space: nowrap; }
+
+pre.code { position: relative; background: #0f172a; color: #e2e8f0; padding: 16px 18px; border-radius: 12px; overflow-x: auto; font-size: 14px; line-height: 1.6; margin: 12px 0; }
+pre.code .k { color: #93c5fd; } pre.code .s { color: #86efac; }
+.copy { position: absolute; top: 10px; right: 10px; font: 600 12px/1 inherit; font-family: 'Segoe UI', system-ui, sans-serif; padding: 6px 10px; border-radius: 7px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; cursor: pointer; }
+.copy:hover { background: #273449; }
+
+details.faq { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; }
+details.faq summary { cursor: pointer; padding: 14px 18px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 10px; }
+details.faq summary::-webkit-details-marker { display: none; }
+details.faq summary::before { content: '+'; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; background: var(--panel2); color: var(--accent); font-weight: 700; flex: none; transition: transform .2s; }
+details.faq[open] summary::before { content: '−'; }
+details.faq > div { padding: 0 18px 14px 50px; color: var(--muted); }
+
+.next { display: flex; justify-content: flex-end; margin-top: 30px; }
+.next a { display: inline-flex; flex-direction: column; align-items: flex-end; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); min-width: 240px; }
+.next a:hover { border-color: var(--accent); text-decoration: none; }
+.next small { color: var(--faint); font-size: 12.5px; } .next b { font-size: 16px; }
+.empty { display: none; text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty.show { display: block; }
+mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; }
+[data-theme="dark"] mark { background: #854d0e; }
+
+footer.site { margin-left: var(--side); border-top: 1px solid var(--line); padding: 28px 48px 40px; color: var(--muted); font-size: 14px; }
+footer.site .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
+
+.totop { position: fixed; right: 22px; bottom: 22px; z-index: 45; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.totop.show { opacity: 1; pointer-events: auto; }
+
+.lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(5,10,25,.86); display: none; place-items: center; padding: 30px; cursor: zoom-out; }
+.lightbox.open { display: grid; }
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+
+@media (max-width: 1100px) { .split { grid-template-columns: 1fr; } .split figure { max-width: 380px; } }
+@media (max-width: 900px) {
+  :root { --side: 0px; }
+  .side { width: 290px; transform: translateX(-100%); visibility: hidden; transition: transform .25s, visibility .25s; }
+  body.nav-open .side { transform: none; visibility: visible; box-shadow: 20px 0 40px rgba(0,0,0,.25); }
+  .top { gap: 8px; padding: 0 12px; }
+  .search, .search input { min-width: 0; }
+  .menu { display: inline-grid; }
+  main { padding: calc(var(--top) + 8px) 18px 60px; }
+  footer.site { padding: 24px 18px; }
+  .hero { padding: 40px 24px 32px; }
+  .brand small, .cta span, .search kbd { display: none; }
+}
+@media (max-width: 560px) {
+  .cta { display: none; } h2 { font-size: 26px; }
+  .brand { font-size: 0; gap: 0; } .brand svg { width: 34px; height: 34px; }
+  .search input { padding-right: 12px; }
+  .hero .row .btn { flex: 1 1 auto; justify-content: center; }
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="iconbtn menu" type="button" aria-label="Open the menu" aria-controls="side" aria-expanded="false" id="menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="#top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#2563eb"/><path d="M7 12 16.5 7M7 12l9.5 5" stroke="#fff" stroke-width="1.8" fill="none"/><circle cx="7" cy="12" r="2.2" fill="#fff"/><circle cx="16.5" cy="7" r="2.2" fill="#fff"/><circle cx="16.5" cy="17" r="2.2" fill="#2563eb" stroke="#fff" stroke-width="1.6"/></svg>
+    OG Debugger <small>User Guide</small>
+  </a>
+  <div class="search" id="searchBox">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the guide…" aria-label="Search the guide" autocomplete="off">
+    <kbd>/</kbd><span class="count" id="qcount"></span>
+  </div>
+  <button class="iconbtn" type="button" id="theme" aria-label="Switch between light and dark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" id="themeIcon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+  <a class="cta" href="https://chromewebstore.google.com/detail/hpoajcgjckdomdhkheikjfkgiofnickf" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add to Chrome</span>
+  </a>
+</div>
+<div class="progress" id="progress"></div>
+
+<nav class="side" id="side" aria-label="Guide sections">
+  <h4>Start here</h4>
+  <a href="#getting-started" style="--dot:var(--c-start)"><i class="dot"></i>Getting started</a>
+  <a href="#og-panel" style="--dot:var(--c-panel)"><i class="dot"></i>On Salesforce pages</a>
+  <h4>Debug</h4>
+  <a href="#code-flow" style="--dot:var(--c-flow)"><i class="dot"></i>Code Flow</a>
+  <a href="#debug-logs" style="--dot:var(--c-logs)"><i class="dot"></i>Debug Logs</a>
+  <a href="#fbi-search" style="--dot:var(--c-search)"><i class="dot"></i>FBI Search</a>
+  <h4>Code</h4>
+  <a href="#og-explorer" style="--dot:var(--c-explorer)"><i class="dot"></i>OG Explorer</a>
+  <a href="#code-compare" style="--dot:var(--c-compare)"><i class="dot"></i>OG Code Compare</a>
+  <a href="#og-executor" style="--dot:var(--c-exec)"><i class="dot"></i>The OG Executor</a>
+  <h4>Data &amp; APIs</h4>
+  <a href="#data-export" style="--dot:var(--c-data)"><i class="dot"></i>Data Export</a>
+  <a href="#data-import" style="--dot:var(--c-import)"><i class="dot"></i>Data Import</a>
+  <a href="#informant" style="--dot:var(--c-api)"><i class="dot"></i>The Informant</a>
+  <h4>Reference</h4>
+  <a href="#shortcuts" style="--dot:var(--c-ref)"><i class="dot"></i>Keyboard shortcuts</a>
+  <a href="#troubleshooting" style="--dot:var(--c-ref)"><i class="dot"></i>Troubleshooting</a>
+  <a href="#privacy" style="--dot:var(--c-ref)"><i class="dot"></i>Privacy &amp; permissions</a>
+</nav>
+
+<main id="top">
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">Salesforce OG Debugger · User Guide</div>
+    <h1>Debug Salesforce <span>at the line that failed</span></h1>
+    <p>A short, practical guide to every tab: what it is for, how to get started in a minute, and the details that save you time later.</p>
+    <div class="row">
+      <a class="btn light" href="#getting-started">Get started →</a>
+      <a class="btn ghost" href="#shortcuts">Keyboard shortcuts</a>
+      <a class="btn ghost" href="#troubleshooting">Troubleshooting</a>
+    </div>
+  </div>
+
+  <div class="tools" id="tools">
+    <a class="tool" href="#code-flow" style="--dot:var(--c-flow)"><b><span class="glyph">⇢</span>Code Flow</b><p>Every Apex method that reads or writes a field, and how it gets called.</p></a>
+    <a class="tool" href="#debug-logs" style="--dot:var(--c-logs)"><b><span class="glyph">✕</span>Debug Logs</b><p>Errors drawn as a path to the line that failed, plus the exact queries that ran.</p></a>
+    <a class="tool" href="#fbi-search" style="--dot:var(--c-search)"><b><span class="glyph">⌕</span>FBI Search</b><p>Paste an error message and find where in your org it comes from.</p></a>
+    <a class="tool" href="#og-explorer" style="--dot:var(--c-explorer)"><b><span class="glyph">{ }</span>OG Explorer</b><p>Read and edit your org's code like an IDE, with jump to definition.</p></a>
+    <a class="tool" href="#code-compare" style="--dot:var(--c-compare)"><b><span class="glyph">⇄</span>OG Code Compare</b><p>See what differs between two orgs, line by line and method by method.</p></a>
+    <a class="tool" href="#og-executor" style="--dot:var(--c-exec)"><b><span class="glyph">▶</span>The OG Executor</b><p>Run Apex or start background jobs, and watch them finish.</p></a>
+    <a class="tool" href="#data-export" style="--dot:var(--c-data)"><b><span class="glyph">⊞</span>Data Export</b><p>Write queries with suggestions as you type, and export the results.</p></a>
+    <a class="tool" href="#data-import" style="--dot:var(--c-import)"><b><span class="glyph">⇪</span>Data Import</b><p>Paste rows from a spreadsheet to create, update or delete records.</p></a>
+    <a class="tool" href="#informant" style="--dot:var(--c-api)"><b><span class="glyph">⇅</span>The Informant</b><p>A Postman-style API client that already knows your Salesforce login.</p></a>
+  </div>
+
+  <p class="empty" id="empty">Nothing in the guide matches that search. Try another word, or clear the search box.</p>
+
+  <!-- ======================================================= GETTING STARTED -->
+  <section class="doc" id="getting-started" style="--dot:var(--c-start)">
+    <div class="head"><span class="glyph">★</span><div><div class="eyebrow">Start here</div><h2>Getting started</h2></div></div>
+    <p class="lead">OG Debugger uses the Salesforce login you already have in Chrome. There is nothing to install in your org and no second password.</p>
+    <ol class="steps">
+      <li><b>Install the extension</b> from the <a href="https://chromewebstore.google.com/detail/hpoajcgjckdomdhkheikjfkgiofnickf" target="_blank" rel="noopener">Chrome Web Store</a>. Then pin it: click the puzzle icon in Chrome's toolbar and the pin next to <b>Salesforce OG Debugger</b>.</li>
+      <li><b>Log in to Salesforce</b> as you normally do: production, a sandbox, or a developer org.</li>
+      <li><b>On a Salesforce tab, click the OG Debugger icon.</b> The app opens in a new tab, already connected to that org. The org's name is shown at the top.</li>
+      <li><b>Pick a tab</b> in the top bar: Code Flow, Debug Logs, Data Export, and so on. Each one is explained below.</li>
+    </ol>
+    <div class="note ok"><span class="i">✓</span><div><p><b>No org at hand?</b> Click the extension icon on any page that isn't Salesforce, then choose <b>Explore the demo org</b>. Every tab works with sample code, logs and records, so you can try everything safely.</p></div></div>
+    <h3>What you need in Salesforce</h3>
+    <div class="grid">
+      <div class="card"><h5>API Enabled</h5><p>Your user needs the <b>API Enabled</b> permission. Most developer and admin profiles have it.</p></div>
+      <div class="card"><h5>Author Apex</h5><p>Needed only to run Apex in The OG Executor and to save code in OG Explorer, just like the Developer Console.</p></div>
+      <div class="card"><h5>A sandbox for code changes</h5><p>Salesforce doesn't accept Apex saved directly in production. Edit in a sandbox, then deploy as usual.</p></div>
+    </div>
+    <h3>The first scan</h3>
+    <p>The first time you open an org, OG Debugger downloads your Apex classes and triggers once. You can see the progress at the top, for example <b>14 classes · 2 triggers</b>. The code is cached in your browser, so later visits only fetch what has changed since.</p>
+  </section>
+
+  <!-- ======================================================= OG PANEL -->
+  <section class="doc" id="og-panel" style="--dot:var(--c-panel)">
+    <div class="head"><span class="glyph">▤</span><div><div class="eyebrow">Start here</div><h2>On Salesforce pages</h2></div></div>
+    <p class="lead">On Lightning and Setup pages, a slim OG handle sits on the right edge of the window. Click it to slide out a panel with tools for the page you are on.</p>
+    <div class="when"><span>What's the API name of this field?</span><span>Show me every field of this record</span><span>Log in as this user</span><span>Why do I still see the old LWC?</span></div>
+    <div class="split">
+      <div>
+        <h3 style="margin-top:0">Record</h3>
+        <ul>
+          <li>The record on the page: its object, name and Id, and when it was created and last changed.</li>
+          <li><b>Show all data</b> opens every field of the record on one page (see below).</li>
+          <li><b>Show field API names</b> adds the API name under each label on the Salesforce page. Click a name to copy it.</li>
+          <li><b>Copy JSON</b> copies the record, and <b>Object in Setup</b> opens the object's settings.</li>
+          <li><b>Empty cache &amp; hard reload</b>: deployed an LWC change but still see the old one? One click empties this org's browser cache and reloads the page, and you stay logged in. Tick <b>Deep clean</b> for stubborn cases.</li>
+        </ul>
+        <h3>Users</h3>
+        <ul>
+          <li>Search users by name, username, email or alias.</li>
+          <li><b>Login as</b> logs in as that user in this tab. <b>Login in Incognito</b> does it in a private window, so you stay logged in as yourself here.</li>
+          <li>See a user's permission sets and permission set groups, or open the user in Setup.</li>
+          <li>Experience Cloud users get <b>Login as</b> for each site they belong to.</li>
+        </ul>
+        <h3>Tools</h3>
+        <p>Open Code Flow, Debug Logs or Data Export for the org you are on.</p>
+      </div>
+      <figure><div class="frame" data-zoom><div class="bar"><i></i><i></i><i></i><span>OG panel</span></div><img src="assets/panel.webp" alt="The OG panel on a Salesforce record: record details, Show all data, Show field API names, and Empty cache and hard reload" loading="lazy" width="840" height="1720"></div><figcaption>Drag the handle up or down: it remembers where you put it.</figcaption></figure>
+    </div>
+    <h3>All data</h3>
+    <p>Every field of a record in one table, with its API name, label, type and value. Type in the filter (press <kbd>/</kbd>) to find a field by any of these.</p>
+    <figure><div class="frame" data-zoom><div class="bar"><i></i><i></i><i></i><span>All data</span></div><img src="assets/record.webp" alt="All data page listing every field of an Account with API name, label, type and value" loading="lazy" width="2160" height="1350"></div></figure>
+    <div class="grid">
+      <div class="card"><h5>Edit in place</h5><p>Double-click a value to change it (<kbd>Enter</kbd> keeps it, <kbd>Esc</kbd> undoes it), or click <b>Edit</b> to edit everything. Save with <kbd>Ctrl</kbd>+<kbd>S</kbd>.</p></div>
+      <div class="card"><h5>Follow lookups</h5><p>Click a related record's Id to open that record's data.</p></div>
+      <div class="card"><h5>Clone, delete, export</h5><p>Clone the record, delete it, or export it as JSON, CSV or for Excel.</p></div>
+    </div>
+    <div class="note tip"><span class="i">i</span><div><p><b>Login in Incognito</b> needs <i>Allow in Incognito</i> turned on for the extension in <code>chrome://extensions</code>. The panel links you to the setting.</p></div></div>
+  </section>
+
+  <!-- ======================================================= CODE FLOW -->
+  <section class="doc" id="code-flow" style="--dot:var(--c-flow)">
+    <div class="head"><span class="glyph">⇢</span><div><div class="eyebrow">Debug</div><h2>Code Flow</h2></div></div>
+    <p class="lead">Pick an object and a field to see every Apex method that reads or writes it. Then follow each one back to where it starts: a trigger, a component, a batch job or an API call.</p>
+    <div class="when"><span>Where is this field being set?</span><span>Which trigger changes the Industry?</span><span>Who calls this method?</span></div>
+    <figure><div class="frame" data-zoom><div class="bar"><i></i><i></i><i></i><span>Code Flow</span></div><img src="assets/flow.webp" alt="Code Flow showing Account.Industry: a call tree of methods that write the field and the code of the selected method" loading="lazy" width="2160" height="1350"></div><figcaption>Account.Industry: four methods write it. The selected one is called from a Lightning component.</figcaption></figure>
+    <h3>Quick start</h3>
+    <ol class="steps">
+      <li>Keep <b>Field</b> selected on the left (or switch to <b>Method</b> to start from a method instead).</li>
+      <li>Choose an <b>object</b>, then a <b>field</b>. Type to filter either list.</li>
+      <li>Read the <b>call tree</b>. Each card is a method, tagged <b>WRITES</b> or <b>READS</b>. Under it, <i>called by</i> shows what calls it, all the way up to the starting point, which is tagged <b>TRIGGER</b>, <b>LWC / AURA</b>, <b>BATCH</b>, <b>SCHEDULED</b> and so on.</li>
+      <li><b>Click a card</b> to see the method's code on the right, with the lines that touch the field highlighted.</li>
+      <li>Switch to <b>Entry paths</b> to see each complete route as one line, from the starting point to the method that writes the field.</li>
+    </ol>
+    <h3>Good to know</h3>
+    <div class="grid">
+      <div class="card"><h5>Show: All · Writes · Reads · Outside Apex</h5><p>Narrow the tree to code that sets the field, code that only reads it, or things that aren't Apex.</p></div>
+      <div class="card"><h5>Outside Apex</h5><p>Flows, validation rules, formula fields and components that use the field are listed too, with a link to open them.</p></div>
+      <div class="card"><h5>Possible matches</h5><p>When the code can't be read with certainty (dynamic code, generic records), matches are hidden. Tick <b>Show possible matches</b> to see them, with dashed borders.</p></div>
+      <div class="card"><h5>Trigger frameworks</h5><p>Handlers reached through a shared trigger framework are linked to the trigger that really uses them.</p></div>
+      <div class="card"><h5>Copy paths</h5><p>Copy one path or all of them as plain text for a ticket or a code review.</p></div>
+      <div class="card"><h5>Open in OG Explorer</h5><p>Every code panel can open the class in OG Explorer at that method, or expand to full screen.</p></div>
+    </div>
+    <div class="note tip"><span class="i">i</span><div><p>Test classes are left out by default. Tick <b>Include test classes</b> at the bottom left if you need them.</p></div></div>
+  </section>
+
+  <!-- ======================================================= DEBUG LOGS -->
+  <section class="doc" id="debug-logs" style="--dot:var(--c-logs)">
+    <div class="head"><span class="glyph">✕</span><div><div class="eyebrow">Debug</div><h2>Debug Logs</h2></div></div>
+    <p class="lead">Turn logging on for any user, reproduce the problem, and open the log. Instead of thousands of raw lines, you see what happened: the path to the error, the queries that ran, and the limits that were used.</p>
+    <div class="when"><span>Why did this save fail?</span><span>Which query returned nothing?</span><span>What ran when I clicked the button?</span></div>
+    <figure><div class="frame" data-zoom><div class="bar"><i></i><i></i><i></i><span>Debug Logs · Execution Path</span></div><img src="assets/logpath.webp" alt="Execution Path of an error log: from a Lightning component through DML and a trigger to the method that threw a NullPointerException, with the code beside it" loading="lazy" width="2160" height="1350"></div><figcaption>The Execution Path from the Lightning component, through the update and the trigger, to the line that threw.</figcaption></figure>
+    <h3>Quick start</h3>
+    <ol class="steps">
+      <li>In <b>Trace a user</b>, pick the user (<b>Me</b> fills in yourself), a <b>debug level</b> and how long to log for (1 to 24 hours). Click <b>Start logging</b>.</li>
+      <li><b>Reproduce the problem</b> in Salesforce as that user.</li>
+      <li>New logs appear in the list by themselves while <b>Live</b> is on. Failed ones are marked red. <b>Click a log</b> to open it.</li>
+      <li>Start with <b>Execution Path</b> for errors, or <b>Log Details</b> for a summary. Use <kbd>↑</kbd> <kbd>↓</kbd> to move through the list.</li>
+    </ol>
+    <h3>The tabs of an open log</h3>
+    <table class="t">
+      <tr><th>Tab</th><th>What it shows</th></tr>
+      <tr><td>Log Details</td><td>A summary: errors, time taken, logging levels and the code that ran.</td></tr>
+      <tr><td>Execution Path</td><td>Every error as a path from where the request started down to the line that threw. The root cause is marked. <b>Call tree</b> shows the whole request, and <b>Entry paths</b> shows every way the code can reach a method.</td></tr>
+      <tr><td>Field Trace</td><td>Pick an object and a field to see where it changed in this run, and the values it had.</td></tr>
+      <tr><td>Debug Log</td><td>The raw log, colour-coded and searchable, with filters by category.</td></tr>
+      <tr><td>Queries</td><td>Every query with its row count and time, repeated queries flagged, and the <b>Exact query</b> button.</td></tr>
+      <tr><td>User Debug</td><td>Your <code>System.debug</code> output, with JSON laid out neatly.</td></tr>
+      <tr><td>Order of Execution</td><td>Triggers, flows, validation rules and more, in the order they ran, with timings.</td></tr>
+      <tr><td>DML · Governor Limits · Org Limits</td><td>Inserts and updates, the limits this run used, and your org's current limits.</td></tr>
+    </table>
+    <h3>Exact query</h3>
+    <p>In the <b>Queries</b> tab, click <b>Exact query</b> next to any query. You get the query exactly as it ran, with the values the code used filled in where the log has them, and the number of rows that came back. If the code saved the result to a variable, you also see the Ids of the records it got. <b>Copy query</b>, or <b>Run in Data Export</b> to see what it returns now.</p>
+    <figure><div class="frame" data-zoom><div class="bar"><i></i><i></i><i></i><span>Queries · Exact query</span></div><img src="assets/exact.webp" alt="Exact query panel: the bind variable replaced by its value from the log, with Copy query and Run in Data Export" loading="lazy" width="2160" height="1350"></div></figure>
+    <div class="note warn"><span class="i">!</span><div><p><b>Pick the right debug level.</b> Full execution paths need <b>Apex Code = FINE</b> or finer, and query values need <b>Apex Code = FINEST</b>. If a log was recorded at a lower level, a note explains what's missing and offers to switch the user's trace to FINEST in one click.</p></div></div>
+    <h3>Good to know</h3>
+    <div class="grid">
+      <div class="card"><h5>Sessions</h5><p>One click in Salesforce often creates several logs. Switch the list to <b>Sessions</b> to group them, tick the ones you want, and choose <b>Open N as one</b> to see them as one timeline.</p></div>
+      <div class="card"><h5>Source filter</h5><p>Show logs from trace flags (what Setup lists) or from the Developer Console. Logs from the Developer Console carry a tag.</p></div>
+      <div class="card"><h5>Rescan Apex</h5><p>Fixed the bug? <b>↻ Rescan Apex</b> fetches only the code that changed. Older logs keep showing the code they ran, so line numbers still match.</p></div>
+      <div class="card"><h5>Big list</h5><p><b>⤢</b> opens the log list in a large window with every filter on one line.</p></div>
+      <div class="card"><h5>Active trace flags</h5><p>See whose logs are on and how long is left. Edit or stop each one.</p></div>
+      <div class="card"><h5>Download, copy, delete</h5><p>Save a log to a file, copy it, or delete one, the filtered ones, or all.</p></div>
+    </div>
+  </section>
+
+  <!-- ======================================================= FBI SEARCH -->
+  <section class="doc" id="fbi-search" style="--dot:var(--c-search)">
+    <div class="head"><span class="glyph">⌕</span><div><div class="eyebrow">Debug</div><h2>FBI Search</h2></div></div>
+    <p class="lead">Saw an error on a record page? Paste it here. FBI Search (Full-Base Inspector) looks through your org's code and configuration and shows where that message is defined.</p>
+    <div class="when"><span>Where does “Close Reason is required” come from?</span><span>Which flow shows this message?</span><span>Who uses this custom label?</span></div>
+    <figure><div class="frame" data-zoom><div class="bar"><i></i><i></i><i></i><span>FBI Search</span></div><img src="assets/search.webp" alt="FBI Search results for an error message: the validation rule that defines it and a flow that uses it, with the rule's formula" loading="lazy" width="2160" height="1350"></div></figure>
+    <h3>Quick start</h3>
+    <ol class="steps">
+      <li>Copy the error from the page, the toast or a debug log, and <b>paste it</b> into the search box.</li>
+      <li>Press <kbd>Enter</kbd>. Long Salesforce errors are trimmed to the message itself, and one click searches the full text instead.</li>
+      <li>Results are grouped by type, and the place where the message is <b>defined</b> comes first. Inactive rules and flows are marked.</li>
+      <li><b>Click a result</b> to see it with the matches highlighted, then open it in Setup, Flow Builder or OG Explorer.</li>
+    </ol>
+    <div class="grid">
+      <div class="card"><h5>Search options</h5><p><b>Aa</b> matches case, <b>ab</b> matches whole words and <b>.*</b> uses a regular expression.</p></div>
+      <div class="card"><h5>Choose where to look</h5><p>The chips under the search box turn each kind of source on or off and show how many matches each has.</p></div>
+      <div class="card"><h5>Fast next time</h5><p>Sources load the first time you search them and are cached for this org. <b>Free memory</b> unloads them when you're done.</p></div>
+    </div>
+  </section>
+
+  <!-- ======================================================= OG EXPLORER -->
+  <section class="doc" id="og-explorer" style="--dot:var(--c-explorer)">
+    <div class="head"><span class="glyph">{ }</span><div><div class="eyebrow">Code</div><h2>OG Explorer</h2></div></div>
+    <p class="lead">Read and edit your org's code (Apex, triggers, Lightning components and Visualforce) in an editor that feels like VS Code. Click any method call to jump to it.</p>
+    <div class="when"><span>What does this method call?</span><span>Quick fix in the sandbox</span><span>Who calls this?</span></div>
+    <figure><div class="frame" data-zoom><div class="bar"><i></i><i></i><i></i><span>OG Explorer</span></div><img src="assets/explorer.webp" alt="OG Explorer with an Apex class open, a file list on the left and the outline of methods on the right" loading="lazy" width="2160" height="1350"></div></figure>
+    <h3>Quick start</h3>
+    <ol class="steps">
+      <li>Open a file from the list on the left, or press <kbd>Ctrl</kbd>+<kbd>P</kbd> and type a name. <code>Class.method</code> works too, with words in any order.</li>
+      <li><b>Click a method call</b> to jump to it. <b>Hover</b> to see its signature, <kbd>Alt</kbd>+click to <b>peek</b> at it under the line, or <kbd>Ctrl</kbd>+click to open it in a new tab.</li>
+      <li>Go <b>back and forward</b> with <kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>Alt</kbd>+<kbd>→</kbd> or your mouse's side buttons.</li>
+      <li>Use the <b>Outline</b> on the right to jump to a method and to see <b>Called by</b> and <b>Calls</b> for the method you're in.</li>
+    </ol>
+    <h3>Editing</h3>
+    <ol class="steps">
+      <li>Click <b>✎ Edit</b> (or press <kbd>Ctrl</kbd>+<kbd>E</kbd>).</li>
+      <li>Type. Problems are underlined as you go. Apex and Visualforce are also checked by Salesforce a moment after you stop typing, <b>without saving</b>.</li>
+      <li><b>Review changes</b> shows your edits line by line. <b>Discard</b> throws them away. Unsaved work is kept as a draft, marked ● on the tab.</li>
+      <li>Save with <kbd>Ctrl</kbd>+<kbd>S</kbd>. If someone else changed the file since you opened it, you're asked before their changes are replaced.</li>
+    </ol>
+    <div class="grid">
+      <div class="card"><h5>Code look</h5><p>Choose <b>OG</b>, <b>Developer Console</b> or <b>VS Code</b> colours from the menu at the top right of the editor.</p></div>
+      <div class="card"><h5>Like VS Code</h5><p>Selecting a word highlights it everywhere in the file. Fold blocks from the line numbers. Sticky scroll keeps the current method pinned at the top.</p></div>
+      <div class="card"><h5>Custom labels</h5><p>Hover a label in the code to see its value and description.</p></div>
+      <div class="card"><h5>Find and go to</h5><p><kbd>Ctrl</kbd>+<kbd>F</kbd> finds in the file, <kbd>Ctrl</kbd>+<kbd>G</kbd> goes to a line, and <kbd>Ctrl</kbd>+<kbd>B</kbd> hides the file list.</p></div>
+    </div>
+    <div class="note warn"><span class="i">!</span><div><p>Salesforce doesn't accept Apex saved directly in a <b>production</b> org; it returns an error. Make changes in a sandbox and deploy them as usual.</p></div></div>
+  </section>
+
+  <!-- ======================================================= CODE COMPARE -->
+  <section class="doc" id="code-compare" style="--dot:var(--c-compare)">
+    <div class="head"><span class="glyph">⇄</span><div><div class="eyebrow">Code</div><h2>OG Code Compare</h2></div></div>
+    <p class="lead">Compare code between two orgs you're logged in to, for example a sandbox and production, and see exactly what differs before you deploy.</p>
+    <div class="when"><span>Is preprod ahead of production?</span><span>What changed in this class?</span><span>Did the deployment go through?</span></div>
+    <figure><div class="frame" data-zoom><div class="bar"><i></i><i></i><i></i><span>OG Code Compare</span></div><img src="assets/compare.webp" alt="OG Code Compare: a class changed between preprod and production, shown side by side with the changed words highlighted" loading="lazy" width="2160" height="1350"></div></figure>
+    <h3>Quick start</h3>
+    <ol class="steps">
+      <li><b>Log in to both orgs</b> in this browser first. They appear in the pickers by themselves.</li>
+      <li>Choose <b>A</b> and <b>B</b> at the top. <b>⇄</b> swaps them.</li>
+      <li>The list on the left shows what is <b>Changed</b>, <b>Only in A</b> or <b>Only in B</b>. Identical items are hidden; click <b>Same</b> to show them.</li>
+      <li><b>Click an item</b> to see the difference.</li>
+    </ol>
+    <div class="grid">
+      <div class="card"><h5>Read the diff</h5><p>Side by side or inline. Changed words are highlighted inside lines, and moved code is marked as moved rather than deleted and re-added.</p></div>
+      <div class="card"><h5>Jump between changes</h5><p>Use <kbd>N</kbd> / <kbd>P</kbd> or <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd>, or click the ruler beside the scrollbar.</p></div>
+      <div class="card"><h5>Ignore the noise</h5><p>Ignore whitespace (on by default), case or comments. <b>Only changes</b> folds the unchanged code.</p></div>
+      <div class="card"><h5>Methods</h5><p>For Apex, see which methods changed, were added, removed or moved, and click one to go there.</p></div>
+      <div class="card"><h5>Who and when</h5><p>Each side shows who changed it last and when, and the newer side is marked.</p></div>
+      <div class="card"><h5>Share it</h5><p><b>Copy diff</b> copies a standard diff for a ticket or code review. <b>↻ Reload</b> reads both orgs again after a deployment.</p></div>
+    </div>
+  </section>
+
+  <!-- ======================================================= EXECUTOR -->
+  <section class="doc" id="og-executor" style="--dot:var(--c-exec)">
+    <div class="head"><span class="glyph">▶</span><div><div class="eyebrow">Code</div><h2>The OG Executor</h2></div></div>
+    <p class="lead">Run any Apex, or start your batch, queueable and scheduled classes without writing the boilerplate. Then watch the result, the debug output and the jobs it started, all in one place.</p>
+    <div class="when"><span>Run this batch now</span><span>Try a quick snippet</span><span>Why did my job fail?</span></div>
+    <figure><div class="frame" data-zoom><div class="bar"><i></i><i></i><i></i><span>The OG Executor</span></div><img src="assets/exec.webp" alt="The OG Executor: a list of async classes on the left and an Apex editor with Execute" loading="lazy" width="2160" height="1350"></div></figure>
+    <h3>Quick start</h3>
+    <ol class="steps">
+      <li>Write code under <b>Anonymous Apex</b>, or <b>pick a class</b> from the list on the left. The code that runs it is written for you: the batch size, the delay or the schedule, and starting values for any arguments.</li>
+      <li>Adjust the code if you like. It stays editable.</li>
+      <li>Click <b>Execute</b> (or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>). With text selected, only the selection runs.</li>
+      <li>Read the <b>result</b>, the <b>debug output</b>, the <b>jobs</b> (with live status, progress and errors) and the <b>logs</b>. Open any log in Debug Logs.</li>
+    </ol>
+    <div class="grid">
+      <div class="card"><h5>Errors you can act on</h5><p>A compile error marks its line and column in the editor. An exception shows its stack trace.</p></div>
+      <div class="card"><h5>Jobs</h5><p>Watch jobs go from Queued to Completed or Failed. <b>Abort</b> a job, or <b>Unschedule</b> a scheduled one.</p></div>
+      <div class="card"><h5>Logs from background jobs</h5><p>Background jobs only write logs while you're being traced. <b>Trace me for 1 hour</b> sets that up for you.</p></div>
+      <div class="card"><h5>Snippets and suggestions</h5><p>Suggestions appear as you type. Type <code>debug</code> then <kbd>Tab</kbd> for <code>System.debug</code>, or open <b>Snippets</b> for ready-made code.</p></div>
+      <div class="card"><h5>History</h5><p>Your last 40 runs. Click one to load its code again.</p></div>
+    </div>
+  </section>
+
+  <!-- ======================================================= DATA EXPORT -->
+  <section class="doc" id="data-export" style="--dot:var(--c-data)">
+    <div class="head"><span class="glyph">⊞</span><div><div class="eyebrow">Data &amp; APIs</div><h2>Data Export</h2></div></div>
+    <p class="lead">Write queries with suggestions at every step, see the results in a fast table, and copy or download them.</p>
+    <div class="when"><span>Find these records</span><span>Export to Excel</span><span>Download event log files</span></div>
+    <figure><div class="frame" data-zoom><div class="bar"><i></i><i></i><i></i><span>Data Export</span></div><img src="assets/data.webp" alt="Data Export: a query in the editor with its results in a table below" loading="lazy" width="2160" height="1350"></div></figure>
+    <h3>Quick start</h3>
+    <ol class="steps">
+      <li>Start typing a query. <b>Suggestions follow where you are</b>: objects after FROM, fields, operators, then values such as picklist options and dates. Picking one adds the space and opens the next list.</li>
+      <li>Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (or <b>▶ Run</b>). With text selected, only the selection runs.</li>
+      <li>Sort by clicking a column, use <b>Filter</b> to narrow the rows, and <b>Copy</b> them for Excel, as CSV or as JSON, or download a <b>CSV</b>.</li>
+    </ol>
+    <pre class="code"><button class="copy" type="button">Copy</button><span class="k">SELECT</span> Id, Name, Industry, Owner.Name
+<span class="k">FROM</span> Account
+<span class="k">WHERE</span> Industry <span class="k">IN</span> (<span class="s">'Banking'</span>, <span class="s">'Technology'</span>)
+<span class="k">ORDER BY</span> AnnualRevenue <span class="k">DESC</span>
+<span class="k">LIMIT</span> 100</pre>
+    <div class="grid">
+      <div class="card"><h5>Tabs, history, saved</h5><p>Each tab keeps its own query. <b>History</b> holds your last 100 runs, and <kbd>Ctrl</kbd>+<kbd>S</kbd> saves a query for later.</p></div>
+      <div class="card"><h5>Insert bar</h5><p>One-click operators, AND / OR, null checks, ORDER BY, LIMIT and date literals.</p></div>
+      <div class="card"><h5>Record Ids</h5><p>Click an Id to open the record in Salesforce or copy it.</p></div>
+      <div class="card"><h5>Files</h5><p>File fields, such as event log files and attachments, get a ⬇ button to <b>Download</b> or <b>Preview</b> them.</p></div>
+      <div class="card"><h5>Delete records</h5><p>Tick rows (Shift-click for a range), then <b>Delete</b>. 50 or more records need you to type DELETE to confirm.</p></div>
+      <div class="card"><h5>More data</h5><p><b>Deleted &amp; archived</b> includes the Recycle Bin. <b>Tooling API</b> queries metadata such as ApexClass.</p></div>
+    </div>
+    <div class="note tip"><span class="i">i</span><div><p>Press <kbd>Ctrl</kbd>+<kbd>Space</kbd> to open the suggestions at any point. In an empty field list, it adds every field of the object at once.</p></div></div>
+  </section>
+
+  <!-- ======================================================= DATA IMPORT -->
+  <section class="doc" id="data-import" style="--dot:var(--c-import)">
+    <div class="head"><span class="glyph">⇪</span><div><div class="eyebrow">Data &amp; APIs</div><h2>Data Import</h2></div></div>
+    <p class="lead">Copy rows from Excel or Google Sheets and paste them in. Data Import matches the columns to fields, runs the import in batches, and shows the result of every row.</p>
+    <div class="when"><span>Load these 300 contacts</span><span>Fix the rows that failed</span><span>Restore deleted records</span></div>
+    <figure><div class="frame" data-zoom><div class="bar"><i></i><i></i><i></i><span>Data Import</span></div><img src="assets/import.webp" alt="Data Import: four pasted rows, three columns matched to Account fields and one unknown column marked red" loading="lazy" width="2160" height="1350"></div><figcaption>Three columns matched. Phone is marked red until you fix or skip it.</figcaption></figure>
+    <h3>Quick start</h3>
+    <ol class="steps">
+      <li><b>Paste</b> (<kbd>Ctrl</kbd>+<kbd>V</kbd> anywhere in the view) or drop a CSV or JSON file. The first row must hold the column names: API names or labels both work.</li>
+      <li>Choose what to do: <b>Insert</b>, <b>Update</b>, <b>Upsert</b>, <b>Delete</b> or <b>Undelete</b>.</li>
+      <li>Check the <b>Object</b>. It's often detected from the data; otherwise, type it in.</li>
+      <li>Check the <b>Field mapping</b>. A column marked red needs a field name or <b>Skip</b>.</li>
+      <li>Click the run button. You'll see the org's name before anything changes, and a warning on production.</li>
+    </ol>
+    <div class="grid">
+      <div class="card"><h5>Every row reports back</h5><p>Queued, Processing, Succeeded or Failed, with the new record's Id or Salesforce's error message.</p></div>
+      <div class="card"><h5>Fix and retry</h5><p>Filter to <b>Failed</b>, fix those rows in your sheet, paste them back and run again. Or click <b>Retry failed</b>.</p></div>
+      <div class="card"><h5>Lookups by external Id</h5><p>A column such as <code>Account.External_Id__c</code> or <code>Owner.Username</code> sets the lookup for you.</p></div>
+      <div class="card"><h5>Results out</h5><p>Copy or download the rows with their status, Id and errors.</p></div>
+      <div class="card"><h5>Batches and threads</h5><p>200 records per batch and 6 at a time by default. Change them under the action.</p></div>
+      <div class="card"><h5>More options</h5><p>Clear fields with blank cells, save despite duplicate alerts, or skip assignment rules.</p></div>
+    </div>
+    <div class="note warn"><span class="i">!</span><div><p>Deleting 50 or more records, or any records in production, asks you to type <b>DELETE</b> first. Deleted records go to the Recycle Bin, and <b>Undelete</b> brings them back.</p></div></div>
+  </section>
+
+  <!-- ======================================================= INFORMANT -->
+  <section class="doc" id="informant" style="--dot:var(--c-api)">
+    <div class="head"><span class="glyph">⇅</span><div><div class="eyebrow">Data &amp; APIs</div><h2>The Informant</h2></div></div>
+    <p class="lead">An API client laid out like Postman, with one big difference: it already knows your Salesforce logins, so calling your org needs no token setup.</p>
+    <div class="when"><span>Test my Apex REST endpoint</span><span>Send this cURL to UAT</span><span>Same call on every sandbox</span></div>
+    <figure><div class="frame" data-zoom><div class="bar"><i></i><i></i><i></i><span>The Informant</span></div><img src="assets/api.webp" alt="The Informant: collections on the left, a GET request with its query parameters, and the Send button" loading="lazy" width="2160" height="1350"></div></figure>
+    <h3>Quick start</h3>
+    <ol class="steps">
+      <li>Open a request from <b>Collections</b>, click <b>+</b> for a new one, or <b>paste a cURL</b> into the address bar.</li>
+      <li>Under <b>Authorization</b>, choose <b>Salesforce session</b> to call your org as you.</li>
+      <li>Click <b>Send</b> (or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>) and read the response: status, time, size, body and headers.</li>
+      <li>Save with <kbd>Ctrl</kbd>+<kbd>S</kbd>. Collections are kept in this browser.</li>
+    </ol>
+    <div class="grid">
+      <div class="card"><h5>Every org you're logged in to</h5><p>The org picker lists them in families: a production org and its sandboxes. Click the org chip in the address bar to send the same request to another org, or to all of them at once.</p></div>
+      <div class="card"><h5>Variables</h5><p>Use <code>{{name}}</code> from environments, collections and globals, plus built-ins such as <code>{{$guid}}</code>, <code>{{$timestamp}}</code> and <code>{{$sfInstanceUrl}}</code>.</p></div>
+      <div class="card"><h5>Code snippets</h5><p>Turn any request into cURL, JavaScript, Python or Apex from the panel on the right.</p></div>
+      <div class="card"><h5>Import and share</h5><p>Import cURL commands and Postman collections, and export your collections in Postman's format.</p></div>
+    </div>
+    <div class="note tip"><span class="i">i</span><div><p>Calling a site that isn't Salesforce makes Chrome ask your permission once for that site. Access tokens are read fresh from your login each time and are never saved.</p></div></div>
+  </section>
+
+  <!-- ======================================================= SHORTCUTS -->
+  <section class="doc" id="shortcuts" style="--dot:var(--c-ref)">
+    <div class="head"><span class="glyph">⌘</span><div><div class="eyebrow">Reference</div><h2>Keyboard shortcuts</h2></div></div>
+    <p class="lead">The keys worth learning, tab by tab.</p>
+    <table class="t">
+      <tr><th>Where</th><th>Keys</th><th>What they do</th></tr>
+      <tr><td>Debug Logs</td><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Open the previous or next log in the list</td></tr>
+      <tr><td>Code panels</td><td><kbd>F</kbd></td><td>Show the selected step's code full screen</td></tr>
+      <tr><td>Data Export</td><td><kbd>Ctrl</kbd>+<kbd>Space</kbd></td><td>Show suggestions</td></tr>
+      <tr><td></td><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Run the query (or the selected part)</td></tr>
+      <tr><td></td><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save the query</td></tr>
+      <tr><td>OG Explorer</td><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Go to any class, component or method</td></tr>
+      <tr><td></td><td><kbd>Alt</kbd>+click · <kbd>Ctrl</kbd>+click</td><td>Peek at a method in place · open it in a new tab</td></tr>
+      <tr><td></td><td><kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>Alt</kbd>+<kbd>→</kbd></td><td>Back and forward</td></tr>
+      <tr><td></td><td><kbd>Ctrl</kbd>+<kbd>E</kbd> · <kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Edit · save</td></tr>
+      <tr><td></td><td><kbd>Ctrl</kbd>+<kbd>F</kbd> · <kbd>Ctrl</kbd>+<kbd>G</kbd> · <kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>Find · go to line · hide the file list</td></tr>
+      <tr><td>OG Code Compare</td><td><kbd>N</kbd> / <kbd>P</kbd> · <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd></td><td>Next or previous change</td></tr>
+      <tr><td></td><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>Hide the list</td></tr>
+      <tr><td>The OG Executor</td><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd> · <kbd>Ctrl</kbd>+<kbd>/</kbd></td><td>Execute · comment lines</td></tr>
+      <tr><td>The Informant</td><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd> · <kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Send · save</td></tr>
+      <tr><td>All data</td><td><kbd>/</kbd> · <kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Filter fields · save changes</td></tr>
+      <tr><td>This guide</td><td><kbd>/</kbd></td><td>Search the guide</td></tr>
+    </table>
+  </section>
+
+  <!-- ======================================================= TROUBLESHOOTING -->
+  <section class="doc" id="troubleshooting" style="--dot:var(--c-ref)">
+    <div class="head"><span class="glyph">?</span><div><div class="eyebrow">Reference</div><h2>Troubleshooting</h2></div></div>
+    <p class="lead">Common questions, and how to fix them.</p>
+    <details class="faq"><summary>It says my session expired</summary><div>Log in to Salesforce again in any tab. A banner offers <b>Log in ↗</b>, and the extension reconnects by itself as soon as you're back. There's no need to reload.</div></details>
+    <details class="faq"><summary>“Method calls weren't logged” in Execution Path</summary><div>The log was recorded with <b>Apex Code</b> lower than FINE, so the methods aren't in it. Use the button in the note to switch the user's trace to FINEST, reproduce the problem again, and open the new log.</div></details>
+    <details class="faq"><summary>No logs appear in the list</summary><div>Check that the user has an active trace flag (under <b>Active trace flags</b>), that <b>Live</b> is on, and that the source filter shows the right kind of logs. Logs from the Developer Console are a separate source.</div></details>
+    <details class="faq"><summary>Exact query leaves some values empty</summary><div>Those values weren't in the log. Values are logged at <b>Apex Code = FINEST</b>, and values returned by a method call are never logged. Type the value into the box and the query updates.</div></details>
+    <details class="faq"><summary>I deployed an LWC change but still see the old version</summary><div>Open the OG panel on the page and click <b>Empty cache &amp; hard reload</b>. If it's still old, tick <b>Deep clean</b> and try again.</div></details>
+    <details class="faq"><summary>Saving Apex fails in production</summary><div>That's Salesforce's rule: Apex can't be saved directly in a production org. Make the change in a sandbox and deploy it.</div></details>
+    <details class="faq"><summary>The panel on the page is blank or says it was updated</summary><div>The extension was updated or reloaded after the page opened. Reload the page once (<kbd>F5</kbd>).</div></details>
+    <details class="faq"><summary>“Login in Incognito” doesn't open</summary><div>Go to <code>chrome://extensions</code>, open the extension's <b>Details</b>, and turn on <b>Allow in Incognito</b>.</div></details>
+    <details class="faq"><summary>An error mentions “API Enabled” or “insufficient access”</summary><div>Your Salesforce user needs the <b>API Enabled</b> permission. Ask your admin to add it to your profile or a permission set.</div></details>
+    <details class="faq"><summary>My second org doesn't show up in Code Compare or The Informant</summary><div>Log in to that org in this browser. Orgs are found from your existing Salesforce logins. Click <b>↻ Refresh</b> in the org menu to look again.</div></details>
+  </section>
+
+  <!-- ======================================================= PRIVACY -->
+  <section class="doc" id="privacy" style="--dot:var(--c-ref)">
+    <div class="head"><span class="glyph">🔒</span><div><div class="eyebrow">Reference</div><h2>Privacy &amp; permissions</h2></div></div>
+    <div class="grid">
+      <div class="card"><h5>Only your org</h5><p>The extension talks only to your own Salesforce org, plus any URLs you call yourself in The Informant.</p></div>
+      <div class="card"><h5>Session never stored</h5><p>Your login is read from Chrome when needed and kept only in memory. It is never saved or sent anywhere else.</p></div>
+      <div class="card"><h5>No tracking</h5><p>No analytics, no ads and no third-party services. Everything is processed in your browser.</p></div>
+    </div>
+    <p>Read the full <a href="privacy/">privacy policy</a>.</p>
+  </section>
+
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>Salesforce OG Debugger · built by Keshav Yadav</span>
+    <span><a href="https://forms.gle/1VzEaK1fkp4tCCMdA" target="_blank" rel="noopener">Send feedback</a> · <a href="privacy/">Privacy</a> · <a href="https://www.linkedin.com/in/keshav-yadav-40366b205" target="_blank" rel="noopener">LinkedIn</a></span>
+    <span style="flex-basis:100%;font-size:12.5px;color:var(--faint)">An independent tool, not affiliated with or endorsed by Salesforce, Inc. Salesforce is a trademark of Salesforce, Inc.</span>
+  </div>
+</footer>
+
+<button class="iconbtn totop" type="button" id="totop" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 14 6-6 6 6"/></svg>
+</button>
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Screenshot" aria-modal="true"><img alt=""></div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // ---------- theme: saved choice, else the system's ----------
+  const root = document.documentElement;
+  const saved = localStorage.getItem('og-guide-theme');
+  const setTheme = (t) => {
+    root.dataset.theme = t;
+    $('#themeIcon').innerHTML = t === 'dark'
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+      : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  };
+  setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  $('#theme').addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); localStorage.setItem('og-guide-theme', t); });
+
+  // ---------- mobile menu ----------
+  const menu = $('#menu');
+  const closeNav = () => { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', 'false'); };
+  menu.addEventListener('click', () => { const open = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', String(open)); });
+  $$('.side a').forEach((a) => a.addEventListener('click', closeNav));
+
+  // ---------- heading anchors + "next" links ----------
+  const sections = $$('section.doc');
+  sections.forEach((s, i) => {
+    const h2 = $('h2', s);
+    h2.insertAdjacentHTML('beforeend', `<a class="anchor" href="#${s.id}" aria-label="Link to this section">#</a>`);
+    const nx = sections[i + 1];
+    if (nx) s.insertAdjacentHTML('beforeend', `<div class="next"><a href="#${nx.id}"><small>Next</small><b>${$('h2', nx).firstChild.textContent.trim()} →</b></a></div>`);
+  });
+
+  // ---------- which section is on screen ----------
+  const links = new Map($$('.side a').map((a) => [a.hash.slice(1), a]));
+  const spy = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) {
+      links.forEach((a) => a.classList.remove('on'));
+      const a = links.get(e.target.id);
+      if (a) { a.classList.add('on'); a.scrollIntoView({ block: 'nearest' }); }
+    }
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  sections.forEach((s) => spy.observe(s));
+
+  // ---------- reading progress + back to top ----------
+  const bar = $('#progress'), top = $('#totop');
+  const onScroll = () => {
+    const h = document.documentElement;
+    bar.style.width = `${(h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100}%`;
+    top.classList.toggle('show', h.scrollTop > 900);
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  top.addEventListener('click', () => scrollTo({ top: 0 }));
+
+  // ---------- search: hide what doesn't match, highlight what does ----------
+  const q = $('#q'), box = $('#searchBox'), count = $('#qcount'), empty = $('#empty'), tools = $('#tools');
+  const clearMarks = () => $$('mark[data-q]').forEach((m) => m.replaceWith(document.createTextNode(m.textContent)));
+  const mark = (el, word) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest('script,style,.anchor,.copy') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    const hits = [];
+    for (let n; (n = walker.nextNode());) if (n.nodeValue.toLowerCase().includes(word)) hits.push(n);
+    for (const n of hits) {
+      const frag = document.createDocumentFragment();
+      const parts = n.nodeValue.split(new RegExp(`(${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i'));
+      parts.forEach((p, i) => {
+        if (i % 2 === 0) { frag.append(p); return; }
+        const m = document.createElement('mark');
+        m.dataset.q = '1';
+        m.textContent = p;
+        frag.append(m);
+      });
+      n.replaceWith(frag);
+    }
+  };
+  let t = 0;
+  q.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      clearMarks();
+      sections.forEach((s) => s.normalize()); // join the text split by old highlights
+      const word = q.value.trim().toLowerCase();
+      let shown = 0;
+      sections.forEach((s) => {
+        const hit = !word || s.textContent.toLowerCase().includes(word);
+        s.classList.toggle('hidden', !hit);
+        links.get(s.id)?.classList.toggle('hidden', !hit);
+        if (hit) shown++;
+        if (hit && word.length > 1) mark(s, word);
+      });
+      tools.style.display = word ? 'none' : '';
+      $('.hero').style.display = word ? 'none' : '';
+      box.classList.toggle('has', !!word);
+      count.textContent = word ? `${shown} section${shown === 1 ? '' : 's'}` : '';
+      empty.classList.toggle('show', !!word && !shown);
+      $$('.side h4').forEach((h) => { let n = h.nextElementSibling, any = false; while (n && n.tagName === 'A') { if (!n.classList.contains('hidden')) any = true; n = n.nextElementSibling; } h.style.display = any ? '' : 'none'; });
+      if (word) scrollTo({ top: 0 });
+    }, 120);
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); q.select(); }
+    if (e.key === 'Escape') { if (document.activeElement === q && q.value) { q.value = ''; q.dispatchEvent(new Event('input')); } lb.classList.remove('open'); closeNav(); }
+  });
+
+  // ---------- copy buttons on code ----------
+  $$('pre.code .copy').forEach((b) => b.addEventListener('click', async () => {
+    const text = b.parentElement.textContent.replace(b.textContent, '').trim();
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Press Ctrl+C'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  }));
+
+  // ---------- click a screenshot to see it large ----------
+  const lb = $('#lightbox'), lbImg = $('img', lb);
+  $$('[data-zoom]').forEach((f) => {
+    f.tabIndex = 0; f.setAttribute('role', 'button'); f.setAttribute('aria-label', 'Enlarge the screenshot');
+    const open = () => { const img = $('img', f); lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add('open'); };
+    f.addEventListener('click', open);
+    f.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  });
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+})();
+</script>
+</body>
+</html>
